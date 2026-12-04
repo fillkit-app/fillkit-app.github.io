@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FillKit – Fill any form in one click</title>
+<meta name="description" content="FillKit saves any web form once and fills it in one click. 100% private, no account, no click limits. Free, or Pro monthly or one-time.">
+<meta property="og:title" content="FillKit – Fill any form in one click">
+<meta property="og:description" content="Private form autofill for Microsoft Edge. No account, no click limits.">
+<meta property="og:image" content="icon.png">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Onest:wght@400..700&display=swap" rel="stylesheet">
+<script>
+  // Theme before first paint, so there is no flash of the wrong theme
+  try { const t = localStorage.getItem('fk-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+<style>
+@property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+:root {
+  --bg: #F7F9FD; --bg-2: #EEF2FB; --card: #FFFFFF; --text: #121A33; --muted: #56627A; --line: #DDE3EF;
+  --ink: #2346C9; --ink-2: #16296B; --violet: #6D4AFF; --hl: #FFD84D; --hl-soft: #FFF4C7; --ok: #15803D;
+  --shadow: 0 1px 2px rgba(0,0,0,.05), 0 18px 40px -22px rgba(0,0,0,.28);
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Onest", "Segoe UI", system-ui, sans-serif;
+  --r: 18px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #090D1C; --bg-2: #0F152A; --card: #121A33; --text: #E9EEFA; --muted: #9AA6C2; --line: #222D4D;
+    --ink: #7E9BFF; --ink-2: #A9BCFF; --hl-soft: #3A3218; --ok: #4ADE80;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 22px 50px -26px rgba(0,0,0,.9);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #090D1C; --bg-2: #0F152A; --card: #121A33; --text: #E9EEFA; --muted: #9AA6C2; --line: #222D4D;
+  --ink: #7E9BFF; --ink-2: #A9BCFF; --hl-soft: #3A3218; --ok: #4ADE80;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 22px 50px -26px rgba(0,0,0,.9);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-x: clip; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; transition: background .3s, color .3s; }
+h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -0.025em; line-height: 1.05; }
+a { color: inherit; }
+img { display: block; }
+.wrap { width: min(1160px, 100% - 32px); margin-inline: auto; }
+:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+kbd { font: 600 13px/1 var(--body); display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 8px;
+  background: var(--card); border: 1px solid var(--line); border-bottom-width: 3px; color: var(--text); }
+
+/* scroll progress */
+.progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 60; transform-origin: left; transform: scaleX(0);
+  background: linear-gradient(90deg, var(--ink), var(--violet), var(--hl)); }
+
+/* ---------- nav ---------- */
+.nav { position: sticky; top: 0; z-index: 50; backdrop-filter: saturate(1.4) blur(14px); background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid transparent; transition: border-color .3s; }
+.nav.scrolled { border-bottom-color: var(--line); }
+.nav .wrap { display: flex; align-items: center; gap: 22px; height: 66px; }
+.logo { display: flex; align-items: center; gap: 10px; font: 750 21px var(--display); text-decoration: none; letter-spacing: -0.02em; }
+.logo img { width: 30px; height: 30px; border-radius: 8px; }
+.links { display: flex; gap: 24px; margin-left: 12px; }
+.links a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: 15px; transition: color .2s; }
+.links a:hover { color: var(--text); }
+.nav-r { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.icon-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; display: grid; place-items: center; font: 600 13px var(--body); transition: transform .2s, border-color .2s; }
+.icon-btn:hover { transform: translateY(-1px); border-color: var(--muted); }
+.icon-btn svg { width: 18px; height: 18px; }
+.sun { display: none; } :root[data-theme="dark"] .sun { display: block; } :root[data-theme="dark"] .moon { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sun { display: block; } :root:not([data-theme="light"]) .moon { display: none; } }
+
+/* buttons */
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 22px; border-radius: 12px;
+  font: 650 15.5px/1 var(--body); text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text);
+  overflow: hidden; isolation: isolate; transition: transform .25s cubic-bezier(.3,1.5,.5,1), box-shadow .25s, border-color .2s; }
+.btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.btn:active { transform: translateY(0); }
+.btn.primary { color: #fff; border: 0; background: linear-gradient(135deg, #2D52E0, #16296B); box-shadow: 0 1px 0 rgba(255,255,255,.2) inset, 0 10px 24px -12px rgba(0,0,0,.6); }
+.btn.gold { color: #1A1A1A; border: 0; background: linear-gradient(180deg, #FFE27A, var(--hl)); box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 10px 24px -14px rgba(0,0,0,.5); }
+.btn.primary::before, .btn.gold::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.4) 50%, transparent 70%); }
+.btn.primary:hover::before, .btn.gold:hover::before { transform: translateX(120%); transition: transform .8s ease; }
+.btn.sm { padding: 10px 16px; font-size: 14px; border-radius: 10px; }
+.btn svg { width: 18px; height: 18px; }
+
+/* ---------- hero ---------- */
+.hero { position: relative; padding: 72px 0 96px; }
+.hero::before { /* soft aurora */
+  content: ""; position: absolute; inset: -20% -10% auto; height: 760px; z-index: -1; pointer-events: none;
+  background: radial-gradient(40% 50% at 78% 30%, color-mix(in srgb, var(--violet) 30%, transparent), transparent 70%),
+              radial-gradient(35% 45% at 20% 20%, color-mix(in srgb, #00B3FF 22%, transparent), transparent 70%),
+              radial-gradient(30% 35% at 55% 75%, color-mix(in srgb, var(--hl) 22%, transparent), transparent 70%);
+  filter: blur(10px); animation: drift 18s ease-in-out infinite alternate;
+}
+@keyframes drift { to { transform: translate3d(-3%, 4%, 0) scale(1.06); } }
+.hero::after { /* dot paper */
+  content: ""; position: absolute; inset: 0 0 auto; height: 700px; z-index: -1; pointer-events: none; opacity: .5;
+  background-image: radial-gradient(color-mix(in srgb, var(--muted) 35%, transparent) 1px, transparent 1.3px); background-size: 22px 22px;
+  mask-image: radial-gradient(60% 60% at 50% 30%, #000, transparent);
+}
+.hero .wrap { display: grid; grid-template-columns: 1fr 1.08fr; gap: 56px; align-items: center; }
+.badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 99px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card) 70%, transparent); font-size: 13.5px; font-weight: 550; color: var(--muted); }
+.badge b { background: var(--hl); color: #1A1A1A; padding: 2px 8px; border-radius: 99px; font-size: 12px; }
+.hero h1 { font-size: clamp(44px, 6.4vw, 78px); font-weight: 800; margin: 20px 0 0; }
+.hero h1 .line { display: block; }
+.mark { position: relative; white-space: nowrap; }
+.mark::after { /* highlighter stroke drawn under the word */
+  content: ""; position: absolute; left: -4px; right: -4px; bottom: .06em; height: .32em; z-index: -1; border-radius: 4px;
+  background: var(--hl); transform-origin: left; transform: scaleX(0); animation: draw .9s .6s cubic-bezier(.3,.8,.3,1) forwards;
+}
+/* dark: white letters over yellow read poorly, so the stroke sits below the baseline */
+:root[data-theme="dark"] .mark::after { height: .14em; bottom: -.04em; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mark::after { height: .14em; bottom: -.04em; } }
+@keyframes draw { to { transform: scaleX(1); } }
+.hero p.sub { font-size: 19px; color: var(--muted); max-width: 33em; margin: 22px 0 0; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.trust { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 30px; color: var(--muted); font-size: 14.5px; }
+.trust span { display: inline-flex; align-items: center; gap: 7px; }
+.trust svg { width: 17px; height: 17px; color: var(--ok); }
+
+/* browser mock with the looping demo (10s cycle) */
+.stage { position: relative; perspective: 1400px; }
+.browser { position: relative; border-radius: 16px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 40px 80px -40px rgba(0,0,0,.55), var(--shadow);
+  transform: rotateY(-7deg) rotateX(3deg); transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.stage:hover .browser { transform: rotateY(0) rotateX(0); }
+.chrome { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--line); background: var(--bg-2); border-radius: 16px 16px 0 0; }
+.dots { display: flex; gap: 6px; } .dots i { width: 10px; height: 10px; border-radius: 50%; }
+.dots i:nth-child(1) { background: #FF6B6B; } .dots i:nth-child(2) { background: #FFC93C; } .dots i:nth-child(3) { background: #5BD17A; }
+.url { flex: 1; height: 28px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); display: flex; align-items: center; gap: 6px; padding: 0 10px; font-size: 12.5px; color: var(--muted); }
+.url svg { width: 12px; height: 12px; color: var(--ok); }
+.ext { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; animation: ext-tap 10s infinite; }
+.ext img { width: 20px; height: 20px; border-radius: 5px; }
+@keyframes ext-tap { 0%, 11% { background: transparent; } 12%, 16% { background: color-mix(in srgb, var(--ink) 18%, transparent); } 20%, 100% { background: transparent; } }
+.page { position: relative; padding: 26px 30px 72px; min-height: 380px; } /* bottom room for the "filled" toast */
+.page .ttl { font: 700 21px/1.1 var(--display); letter-spacing: -0.02em; }
+.page .hint { color: var(--muted); font-size: 13.5px; margin: 2px 0 16px; }
+.f { margin: 11px 0; }
+.f label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+.box { position: relative; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); display: flex; align-items: center; padding: 0 12px; font-size: 14.5px; font-weight: 500; overflow: hidden; }
+.box .v { white-space: nowrap; clip-path: inset(0 100% 0 0); animation: type 10s cubic-bezier(.4,0,.2,1) infinite; }
+.box::after { content: ""; position: absolute; inset: 0; border-radius: 10px; opacity: 0; box-shadow: inset 0 0 0 2px var(--hl); background: color-mix(in srgb, var(--hl) 22%, transparent); animation: glow 10s ease-out infinite; }
+.f:nth-of-type(2) .v, .f:nth-of-type(2) .box::after { animation-delay: .18s; }
+.f:nth-of-type(3) .v, .f:nth-of-type(3) .box::after { animation-delay: .36s; }
+.f:nth-of-type(4) .v, .f:nth-of-type(4) .box::after { animation-delay: .54s; }
+@keyframes type { 0%, 44% { clip-path: inset(0 100% 0 0); } 50%, 90% { clip-path: inset(0 0 0 0); } 96%, 100% { clip-path: inset(0 100% 0 0); } }
+@keyframes glow { 0%, 44% { opacity: 0; } 48% { opacity: 1; } 62%, 100% { opacity: 0; } }
+.chk { display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--muted); margin-top: 14px; }
+.chk i { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--line); position: relative; animation: chk 10s infinite; }
+.chk i::after { content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); animation: tick 10s infinite; }
+@keyframes chk { 0%, 52% { background: transparent; border-color: var(--line); } 54%, 90% { background: var(--ink); border-color: var(--ink); } 96% { background: transparent; border-color: var(--line); } }
+@keyframes tick { 0%, 52% { transform: rotate(45deg) scale(0); } 56%, 90% { transform: rotate(45deg) scale(1); } 96% { transform: rotate(45deg) scale(0); } }
+/* the FillKit popup dropping from the toolbar */
+.pop { position: absolute; top: 52px; right: 12px; width: 230px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); overflow: hidden;
+  box-shadow: 0 24px 50px -18px rgba(0,0,0,.5); transform-origin: top right; animation: pop 10s cubic-bezier(.3,1.3,.5,1) infinite; z-index: 3; }
+@keyframes pop { 0%, 14% { opacity: 0; transform: scale(.85) translateY(-6px); } 18%, 46% { opacity: 1; transform: none; } 52%, 100% { opacity: 0; transform: scale(.92) translateY(-4px); } }
+.pop-h { display: flex; align-items: center; gap: 8px; padding: 10px 12px; color: #fff; font: 700 14px var(--display);
+  background: radial-gradient(90% 140% at 100% 0%, rgba(109,74,255,.7), transparent 70%), linear-gradient(135deg, #16296B, #2B4BC4); }
+.pop-h img { width: 18px; height: 18px; border-radius: 5px; }
+.pop-r { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 13px; }
+.pop-r b { flex: 1; font-weight: 600; }
+.pop-btn { padding: 7px 12px; border-radius: 8px; color: #fff; font-weight: 650; font-size: 12.5px; background: linear-gradient(135deg, #2D52E0, #16296B); animation: press 10s infinite; }
+@keyframes press { 0%, 37% { transform: scale(1); } 39% { transform: scale(.9); filter: brightness(1.2); } 42%, 100% { transform: scale(1); } }
+.cursor { position: absolute; width: 22px; height: 22px; z-index: 5; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 2l13 7-5.5 1.5L8 16z' fill='%23111' stroke='%23fff' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: cursor 10s cubic-bezier(.5,0,.2,1) infinite; }
+@keyframes cursor {
+  0% { left: 55%; top: 75%; opacity: 0; } 4% { opacity: 1; }
+  11% { left: calc(100% - 30px); top: 22px; transform: scale(1); } 12.5% { transform: scale(.8); } 14% { transform: scale(1); }
+  32% { left: calc(100% - 64px); top: 100px; } 38% { left: calc(100% - 64px); top: 100px; transform: scale(1); } 39% { transform: scale(.8); } 41% { transform: scale(1); }
+  60% { left: 70%; top: 90%; opacity: 1; } 66%, 100% { left: 70%; top: 95%; opacity: 0; }
+}
+.toast { position: absolute; left: 50%; bottom: 18px; translate: -50% 0; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; white-space: nowrap;
+  background: color-mix(in srgb, var(--ok) 14%, var(--card)); color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent); animation: toast 10s infinite; }
+@keyframes toast { 0%, 52% { opacity: 0; transform: translateY(8px); } 56%, 86% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; } }
+.floaty { position: absolute; padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; z-index: 4; }
+.floaty.a { left: 18px; bottom: -24px; animation: bob 5s ease-in-out infinite; }
+.floaty.b { right: -14px; bottom: -24px; animation: bob 6s 1s ease-in-out infinite; }
+.floaty svg { width: 18px; height: 18px; }
+@keyframes bob { 50% { transform: translateY(-8px); } }
+
+/* ---------- sections ---------- */
+section { padding: 96px 0; }
+.sec-h { max-width: 680px; margin-bottom: 52px; }
+.sec-h.center { text-align: center; margin-inline: auto; }
+.sec-h h2 { font-size: clamp(34px, 4.6vw, 54px); font-weight: 800; }
+.sec-h p { color: var(--muted); font-size: 18px; margin: 16px 0 0; }
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1); }
+.reveal.in { opacity: 1; transform: none; }
+.reveal.d1 { transition-delay: .08s; } .reveal.d2 { transition-delay: .16s; } .reveal.d3 { transition-delay: .24s; }
+
+/* how it works: a real 3-step sequence */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: s; position: relative; }
+.steps::before { content: ""; position: absolute; top: 34px; left: 12%; right: 12%; height: 2px; z-index: -1;
+  background: repeating-linear-gradient(90deg, var(--line) 0 8px, transparent 8px 16px); }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 26px; }
+.step .n { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font: 800 20px var(--display); color: #1A1A1A; background: var(--hl); margin-bottom: 18px; box-shadow: 0 0 0 6px var(--bg); }
+.step h3 { font-size: 22px; font-weight: 700; }
+.step p { color: var(--muted); margin: 8px 0 0; }
+
+/* features bento */
+.bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+.tile { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 28px; overflow: hidden; transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+.tile:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+/* icon sits beside the heading, not stacked above it */
+.tile .ico { float: left; margin: 0 14px 6px 0; }
+.tile h3 { font-size: 23px; font-weight: 700; margin-top: 8px; }
+.tile p, .tile .chips, .tile .mini-bar, .tile .switch-demo { clear: left; }
+.tile p { color: var(--muted); margin: 8px 0 0; font-size: 15.5px; }
+.tile .ico { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 12%, transparent); color: var(--ink); }
+.tile .ico svg { width: 24px; height: 24px; }
+.t-priv { grid-column: span 4; background: radial-gradient(70% 120% at 100% 0%, rgba(109,74,255,.55), transparent 70%), linear-gradient(135deg, #16296B, #2346C9); color: #fff; border: 0; }
+.t-priv p { color: rgba(255,255,255,.82); max-width: 34em; }
+.t-priv .ico { background: rgba(255,255,255,.14); color: #fff; }
+.t-priv .shield { position: absolute; right: -10px; bottom: -30px; width: 210px; height: 210px; opacity: .18; color: #fff; animation: bob 7s ease-in-out infinite; }
+.t-lang { grid-column: span 2; }
+.t-modern, .t-auto, .t-backup { grid-column: span 2; }
+.t-key { grid-column: span 6; display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 24px; }
+.word { display: block; height: 1.3em; overflow: hidden; font: 800 40px/1.3 var(--display); color: var(--ink); margin-top: 18px; }
+.word span { display: block; animation: words 21s infinite; }
+@keyframes words {
+  0%, 5% { transform: translateY(0); } 7%, 12% { transform: translateY(-100%); } 14%, 19% { transform: translateY(-200%); } 21%, 26% { transform: translateY(-300%); }
+  28%, 33% { transform: translateY(-400%); } 35%, 40% { transform: translateY(-500%); } 42%, 47% { transform: translateY(-600%); } 49%, 54% { transform: translateY(-700%); }
+  56%, 61% { transform: translateY(-800%); } 63%, 68% { transform: translateY(-900%); } 70%, 75% { transform: translateY(-1000%); } 77%, 82% { transform: translateY(-1100%); }
+  84%, 89% { transform: translateY(-1200%); } 91%, 96% { transform: translateY(-1300%); } 100% { transform: translateY(-1400%); }
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.chips span { padding: 6px 11px; border-radius: 99px; border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--muted); background: var(--bg); }
+.keys { display: flex; align-items: center; justify-content: center; gap: 10px; font: 600 22px var(--body); color: var(--muted); }
+.keys kbd { min-width: 74px; height: 64px; font-size: 20px; border-radius: 14px; border-bottom-width: 5px; animation: key 3.2s infinite; }
+.keys kbd:nth-of-type(2) { animation-delay: .12s; } .keys kbd:nth-of-type(3) { animation-delay: .24s; }
+@keyframes key { 0%, 60%, 100% { transform: none; border-bottom-width: 5px; } 66%, 74% { transform: translateY(3px); border-bottom-width: 2px; background: var(--hl-soft); } }
+.mini-bar { height: 10px; border-radius: 99px; background: var(--bg-2); overflow: hidden; margin-top: 18px; }
+.mini-bar i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ok), #7BF1A8); transform-origin: left; animation: load 3.5s ease-in-out infinite; }
+@keyframes load { 0% { transform: scaleX(0); } 60%, 100% { transform: scaleX(1); } }
+.switch-demo { display: inline-flex; width: 52px; height: 30px; border-radius: 99px; background: var(--line); margin-top: 18px; position: relative; animation: sw-bg 4s infinite; }
+.switch-demo::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.25); animation: sw 4s cubic-bezier(.3,1.5,.5,1) infinite; }
+@keyframes sw-bg { 0%, 30% { background: var(--line); } 40%, 90% { background: var(--ok); } 100% { background: var(--line); } }
+@keyframes sw { 0%, 30% { transform: none; } 40%, 90% { transform: translateX(22px); } 100% { transform: none; } }
+
+/* comparison */
+.cmp { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; }
+.cmp table { width: 100%; border-collapse: collapse; }
+.cmp th, .cmp td { padding: 18px 24px; text-align: left; border-bottom: 1px solid var(--line); font-size: 16px; }
+.cmp tr:last-child td { border-bottom: 0; }
+.cmp th { font: 700 15px var(--body); color: var(--muted); background: var(--bg-2); }
+.cmp th.us { color: var(--ink); }
+.cmp td.us { background: color-mix(in srgb, var(--hl) 10%, transparent); font-weight: 600; }
+.yes, .no { display: inline-flex; align-items: center; gap: 8px; }
+.yes svg { color: var(--ok); } .no svg { color: #E5484D; } .yes svg, .no svg { width: 20px; height: 20px; flex: none; }
+
+/* pricing tickets */
+.tickets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: stretch; }
+.ticket { position: relative; display: flex; flex-direction: column; gap: 18px; padding: 30px 28px 28px; background: var(--card); border: 1px solid var(--line); border-radius: 24px; transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+.ticket:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+.ticket header { position: relative; padding-bottom: 20px; border-bottom: 2px dashed var(--line); min-height: 128px; }
+.ticket header::before, .ticket header::after { content: ""; position: absolute; bottom: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); }
+.ticket header::before { left: -40px; } .ticket header::after { right: -40px; }
+.ticket h3 { font: 650 17px var(--body); color: var(--muted); letter-spacing: 0; }
+.price { margin: 8px 0 0; }
+.price b { font: 800 52px/1 var(--display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.price span { display: block; color: var(--muted); font-size: 14.5px; margin-top: 6px; }
+.ticket ul { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 11px; flex: 1; }
+.ticket li { display: flex; gap: 10px; font-size: 15.5px; }
+.ticket li::before { content: ""; flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 14%, transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.3 2.2L11.5 6' fill='none' stroke='%232346C9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat; }
+.ticket .btn { width: 100%; }
+.ticket.life { border: 2.5px solid transparent;
+  background: linear-gradient(var(--card), var(--card)) padding-box, conic-gradient(from var(--a), #FFD84D, #FF9F1C 25%, #FFF0B3 50%, #FFB938 75%, #FFD84D) border-box;
+  animation: edge 5s linear infinite; }
+@keyframes edge { to { --a: 360deg; } }
+.ticket.life header::before, .ticket.life header::after { border: 2px solid #FFC83D; left: -41px; }
+.ticket.life header::after { left: auto; right: -41px; }
+.ticket.life li::before { background-color: var(--hl-soft); }
+.ticket.life .price b { background: linear-gradient(var(--hl), var(--hl)) no-repeat 0 96% / 0% 28%; padding: 0 4px; margin-left: -4px; }
+.ticket.life.in .price b { animation: under .8s .9s cubic-bezier(.3,.8,.3,1) forwards; }
+@keyframes under { to { background-size: 100% 28%; } }
+:root[data-theme="dark"] .ticket.life .price b { background-image: linear-gradient(rgba(255,216,77,.5), rgba(255,216,77,.5)); }
+.stamp { position: absolute; top: 22px; right: 18px; padding: 7px 12px; border: 3px solid #C2410C; border-radius: 8px; color: #C2410C;
+  font: 800 14px/1 var(--display); letter-spacing: .03em; transform: rotate(-10deg); opacity: 0; }
+.ticket.life.in .stamp { animation: stamp .5s .6s cubic-bezier(.2,1.6,.4,1) forwards; }
+:root[data-theme="dark"] .stamp { color: #FB923C; border-color: #FB923C; }
+@keyframes stamp { 0% { opacity: 0; transform: rotate(-22deg) scale(2.4); } 60% { opacity: 1; transform: rotate(-9deg) scale(.92); } 100% { opacity: .95; transform: rotate(-10deg) scale(1); } }
+.ticket.month { border-color: color-mix(in srgb, var(--ink) 30%, var(--line)); }
+.note { text-align: center; color: var(--muted); font-size: 14px; margin-top: 26px; }
+
+/* faq */
+.faq { max-width: 820px; margin-inline: auto; display: grid; gap: 12px; }
+.faq details { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 24px; transition: border-color .2s; }
+.faq details[open] { border-color: color-mix(in srgb, var(--ink) 40%, var(--line)); }
+.faq summary { list-style: none; cursor: pointer; padding: 20px 0; font: 650 17px var(--body); display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary i { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--bg-2); position: relative; transition: transform .3s, background .3s; }
+.faq summary i::before, .faq summary i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; background: var(--text); translate: -50% -50%; border-radius: 2px; }
+.faq summary i::after { rotate: 90deg; transition: rotate .3s; }
+.faq details[open] summary i { background: var(--hl); }
+.faq details[open] summary i::after { rotate: 0deg; }
+.faq details[open] summary i::before, .faq details[open] summary i::after { background: #1A1A1A; }
+.faq .a { color: var(--muted); padding-bottom: 20px; margin: 0; animation: open .35s ease; }
+@keyframes open { from { opacity: 0; transform: translateY(-6px); } }
+
+/* final cta */
+.final { margin: 0 auto 90px; border-radius: 30px; padding: 70px 40px; text-align: center; color: #fff; position: relative; overflow: hidden;
+  background: radial-gradient(60% 100% at 100% 0%, rgba(109,74,255,.75), transparent 70%), radial-gradient(50% 90% at 0% 100%, rgba(0,179,255,.35), transparent 70%), linear-gradient(135deg, #101E55, #2346C9); }
+.final::before { content: ""; position: absolute; inset: 0; opacity: .2; background-image: radial-gradient(rgba(255,255,255,.9) 1px, transparent 1.3px); background-size: 20px 20px; mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent); }
+.final h2 { position: relative; font-size: clamp(34px, 5vw, 58px); font-weight: 800; color: #fff; }
+.final p { position: relative; color: rgba(255,255,255,.85); font-size: 18px; margin: 14px auto 30px; max-width: 34em; }
+.final .btn { position: relative; }
+
+footer { border-top: 1px solid var(--line); padding: 34px 0 50px; color: var(--muted); font-size: 14.5px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
+footer nav { display: flex; gap: 22px; margin-left: auto; }
+footer a { text-decoration: none; } footer a:hover { color: var(--text); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 64px; }
+  .browser { transform: none; }
+  .links { display: none; }
+  .steps, .tickets { grid-template-columns: 1fr; }
+  .steps::before { display: none; }
+  .bento > * { grid-column: span 6 !important; }
+  .t-key { grid-template-columns: 1fr; }
+  .ticket header { min-height: 0; }
+  .ticket header::before, .ticket header::after { display: none; }
+  .floaty.a { left: 8px; } .floaty.b { right: 8px; }
+}
+@media (max-width: 560px) {
+  section { padding: 70px 0; }
+  .hero { padding: 40px 0 70px; }
+  .nav .btn.sm { display: none; }
+  .page { padding: 20px; }
+  .pop { width: 200px; }
+  .cmp th, .cmp td { padding: 14px 14px; font-size: 14.5px; }
+  .final { padding: 54px 22px; border-radius: 22px; }
+  .floaty { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .box .v { clip-path: none !important; }
+  .pop, .cursor, .toast { display: none; }
+  .mark::after { transform: none; }
+  .reveal { opacity: 1; transform: none; }
+  .ticket.life .stamp { opacity: .95; }
+  .ticket.life .price b { background-size: 100% 28%; }
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="FillKit"><img src="icon.png" alt="" width="30" height="30">FillKit</a>
+    <nav class="links" aria-label="Main">
+      <a href="#how" data-t="nav_how"></a>
+      <a href="#features" data-t="nav_features"></a>
+      <a href="#pricing" data-t="nav_pricing"></a>
+      <a href="#faq" data-t="nav_faq"></a>
+    </nav>
+    <div class="nav-r">
+      <button class="icon-btn" id="lang" aria-label="Language">ES</button>
+      <button class="icon-btn" id="theme" aria-label="Dark mode">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a class="btn primary sm store" href="#" data-t="cta_add"></a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="badge"><b data-t="badge_new"></b><span data-t="badge_text"></span></span>
+        <h1><span class="line" data-t="h1_a"></span><span class="line"><span class="mark" data-t="h1_b"></span></span></h1>
+        <p class="sub" data-t="hero_sub"></p>
+        <div class="ctas">
+          <a class="btn primary store" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>
+            <span data-t="cta_add"></span>
+          </a>
+          <a class="btn" href="#pricing" data-t="cta_pricing"></a>
+        </div>
+        <div class="trust">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-t="trust_1"></span></span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-t="trust_2"></span></span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-t="trust_3"></span></span>
+        </div>
+      </div>
+
+      <div class="stage" aria-hidden="true">
+        <div class="browser">
+          <div class="chrome">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <div class="url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>signup.example.com</div>
+            <div class="ext"><img src="icon.png" alt=""></div>
+          </div>
+          <div class="page">
+            <div class="ttl" data-t="demo_title"></div>
+            <p class="hint" data-t="demo_hint"></p>
+            <div class="f"><label data-t="demo_name"></label><div class="box"><span class="v">Tomás Pérez</span></div></div>
+            <div class="f"><label data-t="demo_email"></label><div class="box"><span class="v">tomas@mail.com</span></div></div>
+            <div class="f"><label data-t="demo_phone"></label><div class="box"><span class="v">+54 261 555 1234</span></div></div>
+            <div class="f"><label data-t="demo_city"></label><div class="box"><span class="v">Mendoza, Argentina</span></div></div>
+            <div class="chk"><i></i><span data-t="demo_terms"></span></div>
+            <div class="toast" data-t="demo_toast"></div>
+          </div>
+          <div class="pop">
+            <div class="pop-h"><img src="icon.png" alt="">FillKit</div>
+            <div class="pop-r"><b data-t="demo_saved"></b><span class="pop-btn" data-t="demo_fill"></span></div>
+          </div>
+          <div class="cursor"></div>
+        </div>
+        <div class="floaty a"><svg viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg><span data-t="float_1"></span></div>
+        <div class="floaty b"><span>⚡</span><span data-t="float_2"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-h center reveal"><h2 data-t="how_title"></h2><p data-t="how_sub"></p></div>
+      <div class="steps">
+        <article class="step reveal"><div class="n">1</div><h3 data-t="s1_t"></h3><p data-t="s1_d"></p></article>
+        <article class="step reveal d1"><div class="n">2</div><h3 data-t="s2_t"></h3><p data-t="s2_d"></p></article>
+        <article class="step reveal d2"><div class="n">3</div><h3 data-t="s3_t"></h3><p data-t="s3_d"></p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-h reveal"><h2 data-t="feat_title"></h2><p data-t="feat_sub"></p></div>
+      <div class="bento">
+        <article class="tile t-priv reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/></svg></div>
+          <h3 data-t="f1_t"></h3><p data-t="f1_d"></p>
+          <svg class="shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg>
+        </article>
+        <article class="tile t-lang reveal d1">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></div>
+          <span class="word"><span>Fill</span><span>Completar</span><span>Preencher</span><span>Remplir</span><span>Ausfüllen</span><span>Compila</span><span>Invullen</span><span>Wypełnij</span><span>Doldur</span><span>Заполнить</span><span>入力</span><span>填写</span><span>입력</span><span>Isi</span><span>Fill</span></span>
+          <p data-t="f2_d"></p>
+        </article>
+        <article class="tile t-modern reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg></div>
+          <h3 data-t="f3_t"></h3><p data-t="f3_d"></p>
+          <div class="chips"><span>React</span><span>Vue</span><span>Angular</span><span>Web Components</span><span>iframes</span></div>
+        </article>
+        <article class="tile t-auto reveal d1">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/></svg></div>
+          <h3 data-t="f4_t"></h3><p data-t="f4_d"></p>
+          <span class="switch-demo"></span>
+        </article>
+        <article class="tile t-backup reveal d2">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+          <h3 data-t="f5_t"></h3><p data-t="f5_d"></p>
+          <div class="mini-bar"><i></i></div>
+        </article>
+        <article class="tile t-key reveal">
+          <div>
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></div>
+            <h3 data-t="f6_t"></h3><p data-t="f6_d"></p>
+          </div>
+          <div class="keys"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARISON -->
+  <section id="compare">
+    <div class="wrap">
+      <div class="sec-h center reveal"><h2 data-t="cmp_title"></h2><p data-t="cmp_sub"></p></div>
+      <div class="cmp reveal">
+        <table>
+          <thead><tr><th></th><th data-t="cmp_other"></th><th class="us">FillKit</th></tr></thead>
+          <tbody id="cmpRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="wrap">
+      <div class="sec-h center reveal"><h2 data-t="price_title"></h2><p data-t="price_sub"></p></div>
+      <div class="tickets">
+        <article class="ticket reveal">
+          <header><h3 data-t="plan_free"></h3><p class="price"><b>$0</b><span data-t="free_forever"></span></p></header>
+          <ul><li data-t="pf_1"></li><li data-t="pf_2"></li><li data-t="pf_3"></li><li data-t="pf_4"></li></ul>
+          <a class="btn store" href="#" data-t="btn_free"></a>
+        </article>
+        <article class="ticket month reveal d1">
+          <header><h3 data-t="plan_month"></h3><p class="price"><b data-price="2.99">$2.99</b><span data-t="per_month"></span></p></header>
+          <ul><li data-t="pp_1"></li><li data-t="pp_2"></li><li data-t="pp_3"></li><li data-t="pp_4"></li></ul>
+          <a class="btn primary" id="buyMonthly" href="#" target="_blank" rel="noopener" data-t="btn_month"></a>
+        </article>
+        <article class="ticket life reveal d2">
+          <span class="stamp" data-t="stamp" aria-hidden="true"></span>
+          <header><h3 data-t="plan_life"></h3><p class="price"><b data-price="19">$19</b><span data-t="pay_once"></span></p></header>
+          <ul><li data-t="pp_1"></li><li data-t="pp_2"></li><li data-t="pl_3"></li><li data-t="pl_4"></li></ul>
+          <a class="btn gold" id="buyLifetime" href="#" target="_blank" rel="noopener" data-t="btn_life"></a>
+        </article>
+      </div>
+      <p class="note reveal" data-t="price_note"></p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-h center reveal"><h2 data-t="faq_title"></h2></div>
+      <div class="faq" id="faqList"></div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="final reveal">
+      <h2 data-t="final_title"></h2>
+      <p data-t="final_sub"></p>
+      <a class="btn gold store" href="#" data-t="cta_add"></a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#top"><img src="icon.png" alt="" width="26" height="26">FillKit</a>
+    <span>© 2026 FillKit</span>
+    <nav>
+      <a href="privacy.html" data-t="f_privacy"></a>
+      <a id="support" href="#" data-t="f_support"></a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+// ---- Fill these in (see SETUP.md) ----
+const SITE = {
+  STORE_URL: '#pricing',          // Edge Add-ons link once published
+  CHECKOUT_MONTHLY: 'https://buy.polar.sh/polar_cl_LOgzzJJxZyWSochqcf7Y9Kzg5gRQE94w7VjPS2PKRYW',
+  CHECKOUT_LIFETIME: 'https://buy.polar.sh/polar_cl_FdzA3hKffRyto4Nld9slu8Yax8TN1rBWyAK8C4drqHI',
+  SUPPORT_EMAIL: 'fillkit.soporte@hotmail.com',
+};
+
+const T = {
+  en: {
+    nav_how: 'How it works', nav_features: 'Features', nav_pricing: 'Pricing', nav_faq: 'FAQ',
+    cta_add: 'Add to Edge, free', cta_pricing: 'See pricing',
+    badge_new: 'New', badge_text: 'Private form autofill for Microsoft Edge',
+    h1_a: 'Type it once.', h1_b: 'Fill it forever.',
+    hero_sub: 'FillKit remembers any web form and fills it again in one click. Your data never leaves your browser, and there are no click limits, ever.',
+    trust_1: '100% private, no account', trust_2: 'No click limits', trust_3: '14 languages',
+    demo_title: 'Create your account', demo_hint: 'It only takes a minute', demo_name: 'Full name', demo_email: 'Email', demo_phone: 'Phone',
+    demo_city: 'City', demo_terms: 'I accept the terms', demo_toast: '✓ Filled 5 fields', demo_saved: 'Sign-up form', demo_fill: 'Fill',
+    float_1: 'Stays in your browser', float_2: 'Filled in 0.2s',
+    how_title: 'Three steps. Then never again.', how_sub: 'No setup, no account. Save a form the first time you fill it in.',
+    s1_t: 'Fill it in once', s1_d: 'Complete any form the normal way: sign-ups, checkouts, job applications, support tickets.',
+    s2_t: 'Save it', s2_d: 'Click the FillKit icon and press "Save this form". Passwords and card numbers are skipped automatically.',
+    s3_t: 'Fill it forever', s3_d: 'Next time, click "Fill" or press Alt+Shift+F. Every field lands in place, with a highlight so you see what changed.',
+    feat_title: 'Built for the forms you actually use', feat_sub: 'Not a toy. FillKit is tested on hard pages: modern frameworks, embedded frames and 600-field forms.',
+    f1_t: 'Private by design', f1_d: 'Your forms are stored only in your browser. No cloud, no tracking, no account. FillKit never saves passwords, hidden fields or card numbers.',
+    f2_d: 'The whole app speaks 14 languages, including Spanish, Portuguese, Japanese and Chinese.',
+    f3_t: 'Works on modern sites', f3_d: 'Values reach the app itself, not just the screen, so the site really receives them.',
+    f4_t: 'Fills by itself', f4_d: 'With Pro, turn on Auto for a site and the form fills as soon as the page opens.',
+    f5_t: 'Never lose a form', f5_d: 'Export a backup file in one click and restore it on any computer.',
+    f6_t: 'One shortcut, zero clicks', f6_d: 'Press the shortcut on any page and FillKit fills your latest form for that site. You can change the keys anytime.',
+    cmp_title: 'Why people switch', cmp_sub: 'Many autofill extensions charge per click or ask for your data. FillKit doesn\'t.', cmp_other: 'Typical autofill extensions',
+    cmp: [['Click limits on the free plan', 'Often 10 per day', 'Unlimited'], ['Account required', 'Often', 'Never'], ['Where your data lives', 'Their servers', 'Only your browser'],
+          ['Pay once option', 'Rarely', 'Yes, $19 forever'], ['Backup and restore', 'Sometimes', 'Yes, one click']],
+    price_title: 'Simple, honest pricing', price_sub: 'Start free. Upgrade only if FillKit saves you time. Pay monthly, or once and keep it forever.',
+    plan_free: 'Free', free_forever: 'free forever', plan_month: 'Monthly', per_month: 'per month', plan_life: 'Lifetime', pay_once: 'once, yours forever', stamp: 'PAY ONCE',
+    pf_1: '3 saved forms', pf_2: 'Unlimited fills', pf_3: 'Keyboard shortcut', pf_4: 'Backup and restore',
+    pp_1: 'Unlimited saved forms', pp_2: 'Fills by itself when the page opens', pp_3: 'Everything in Free', pp_4: 'Cancel anytime',
+    pl_3: 'All future updates', pl_4: 'No subscription',
+    btn_free: 'Install free', btn_month: 'Start monthly', btn_life: 'Buy once',
+    price_note: 'Prices in US dollars. Secure checkout by Polar, which handles taxes for your country. Your license key arrives by email instantly.',
+    faq_title: 'Questions, answered',
+    faq: [
+      ['Is my data safe?', 'Yes. Everything you save stays in your browser\'s local storage. FillKit has no servers that receive your forms. It never saves passwords, hidden fields or payment card numbers.'],
+      ['Which browsers are supported?', 'Microsoft Edge today. Chrome and Brave are coming soon, since they use the same engine.'],
+      ['Does it work on every website?', 'It works on regular forms and modern sites built with React, Vue or Angular, including web components and embedded frames. Rich-text editors and browser pages like settings are left alone on purpose.'],
+      ['How do I activate Pro?', 'After buying, your license key arrives by email. Open FillKit\'s settings, paste the key and press Activate. That\'s it.'],
+      ['Can I cancel the monthly plan?', 'Yes, anytime, from the customer portal link in your receipt email. FillKit returns to the free plan and keeps your saved forms.'],
+      ['Can I move my forms to another computer?', 'Yes. Use "Export backup" in the settings, then "Import backup" on the other computer.'],
+    ],
+    final_title: 'Stop typing the same thing twice.', final_sub: 'Install FillKit free and save your first form in under a minute.',
+    f_privacy: 'Privacy policy', f_support: 'Support',
+  },
+  es: {
+    nav_how: 'Cómo funciona', nav_features: 'Funciones', nav_pricing: 'Precios', nav_faq: 'Preguntas',
+    cta_add: 'Agregar a Edge, gratis', cta_pricing: 'Ver precios',
+    badge_new: 'Nuevo', badge_text: 'Autocompletar privado para Microsoft Edge',
+    h1_a: 'Escribilo una vez.', h1_b: 'Completalo siempre.',
+    hero_sub: 'FillKit recuerda cualquier formulario web y lo vuelve a completar con un clic. Tus datos nunca salen de tu navegador y no hay límite de clics, nunca.',
+    trust_1: '100% privado, sin cuenta', trust_2: 'Sin límite de clics', trust_3: '14 idiomas',
+    demo_title: 'Creá tu cuenta', demo_hint: 'Solo lleva un minuto', demo_name: 'Nombre completo', demo_email: 'Email', demo_phone: 'Teléfono',
+    demo_city: 'Ciudad', demo_terms: 'Acepto los términos', demo_toast: '✓ Se completaron 5 campos', demo_saved: 'Registro', demo_fill: 'Completar',
+    float_1: 'Queda en tu navegador', float_2: 'Completado en 0,2 s',
+    how_title: 'Tres pasos. Y nunca más.', how_sub: 'Sin configurar nada, sin crear cuenta. Guardás un formulario la primera vez que lo completás.',
+    s1_t: 'Completalo una vez', s1_d: 'Llená cualquier formulario como siempre: registros, compras, postulaciones, pedidos de soporte.',
+    s2_t: 'Guardalo', s2_d: 'Tocá el ícono de FillKit y "Guardar este formulario". Las contraseñas y tarjetas se saltean solas.',
+    s3_t: 'Completalo siempre', s3_d: 'La próxima vez tocá "Completar" o apretá Alt+Shift+F. Cada campo se llena y se resalta para que veas qué cambió.',
+    feat_title: 'Hecho para los formularios que usás de verdad', feat_sub: 'No es un juguete. FillKit está probado en páginas difíciles: frameworks modernos, marcos embebidos y formularios de 600 campos.',
+    f1_t: 'Privado por diseño', f1_d: 'Tus formularios se guardan solo en tu navegador. Sin nube, sin rastreo, sin cuenta. FillKit nunca guarda contraseñas, campos ocultos ni números de tarjeta.',
+    f2_d: 'Toda la app habla 14 idiomas, entre ellos español, portugués, japonés y chino.',
+    f3_t: 'Funciona en sitios modernos', f3_d: 'Los datos llegan a la app del sitio, no solo a la pantalla, así el sitio los recibe de verdad.',
+    f4_t: 'Se completa solo', f4_d: 'Con Pro, activá "Auto" en un sitio y el formulario se llena apenas se abre la página.',
+    f5_t: 'Nunca perdés un formulario', f5_d: 'Exportá una copia de seguridad con un clic y restaurala en cualquier computadora.',
+    f6_t: 'Un atajo, cero clics', f6_d: 'Apretá el atajo en cualquier página y FillKit completa tu último formulario de ese sitio. Podés cambiar las teclas cuando quieras.',
+    cmp_title: 'Por qué la gente se cambia', cmp_sub: 'Muchas extensiones de autocompletar cobran por clic o te piden tus datos. FillKit no.', cmp_other: 'Extensiones típicas',
+    cmp: [['Límite de clics en el plan gratis', 'Muchas veces 10 por día', 'Ilimitado'], ['Hay que crear cuenta', 'Muchas veces', 'Nunca'], ['Dónde quedan tus datos', 'En sus servidores', 'Solo en tu navegador'],
+          ['Opción de pago único', 'Casi nunca', 'Sí, US$19 para siempre'], ['Copia de seguridad', 'A veces', 'Sí, con un clic']],
+    price_title: 'Precios simples y honestos', price_sub: 'Empezá gratis. Pasá a Pro solo si FillKit te ahorra tiempo. Pagá por mes, o una vez y es tuyo para siempre.',
+    plan_free: 'Gratis', free_forever: 'gratis para siempre', plan_month: 'Mensual', per_month: 'por mes', plan_life: 'De por vida', pay_once: 'una vez, es tuyo para siempre', stamp: 'PAGO ÚNICO',
+    pf_1: '3 formularios guardados', pf_2: 'Completados ilimitados', pf_3: 'Atajo de teclado', pf_4: 'Copia de seguridad',
+    pp_1: 'Formularios ilimitados', pp_2: 'Se completa solo al abrir la página', pp_3: 'Todo lo del plan Gratis', pp_4: 'Cancelás cuando quieras',
+    pl_3: 'Todas las actualizaciones futuras', pl_4: 'Sin suscripción',
+    btn_free: 'Instalar gratis', btn_month: 'Empezar mensual', btn_life: 'Comprar una vez',
+    price_note: 'Precios en dólares. Pago seguro con Polar, que se encarga de los impuestos de tu país. La clave de licencia te llega por email al instante.',
+    faq_title: 'Preguntas frecuentes',
+    faq: [
+      ['¿Mis datos están seguros?', 'Sí. Todo lo que guardás queda en el almacenamiento local de tu navegador. FillKit no tiene servidores que reciban tus formularios. Nunca guarda contraseñas, campos ocultos ni números de tarjeta.'],
+      ['¿En qué navegadores funciona?', 'Hoy en Microsoft Edge. Chrome y Brave llegan pronto, porque usan el mismo motor.'],
+      ['¿Funciona en todos los sitios?', 'Funciona en formularios comunes y en sitios modernos hechos con React, Vue o Angular, incluidos componentes web y marcos embebidos. Los editores de texto enriquecido y las páginas del navegador se dejan de lado a propósito.'],
+      ['¿Cómo activo Pro?', 'Después de comprar te llega la clave por email. Abrí los ajustes de FillKit, pegá la clave y tocá Activar. Listo.'],
+      ['¿Puedo cancelar el plan mensual?', 'Sí, cuando quieras, desde el link del portal de cliente que está en el email de tu compra. FillKit vuelve al plan gratis y conserva tus formularios.'],
+      ['¿Puedo pasar mis formularios a otra computadora?', 'Sí. Usá "Exportar copia de seguridad" en los ajustes y después "Importar copia de seguridad" en la otra computadora.'],
+    ],
+    final_title: 'Dejá de escribir lo mismo dos veces.', final_sub: 'Instalá FillKit gratis y guardá tu primer formulario en menos de un minuto.',
+    f_privacy: 'Política de privacidad', f_support: 'Soporte',
+  },
+};
+
+const $ = (s) => document.querySelector(s);
+const store = (k, v) => { try { v === undefined ? null : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } };
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+
+let lang = store('fk-lang') || ((navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en');
+
+function render() {
+  const d = T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach((el) => { if (d[el.dataset.t] != null) el.textContent = d[el.dataset.t]; });
+  $('#lang').textContent = lang === 'es' ? 'EN' : 'ES';
+  $('#lang').setAttribute('aria-label', lang === 'es' ? 'Switch to English' : 'Cambiar a español');
+  document.title = lang === 'es' ? 'FillKit – Completá cualquier formulario con un clic' : 'FillKit – Fill any form in one click';
+  const cell = (txt, ok) => `<span class="${ok ? 'yes' : 'no'}">${ok ? CHECK : CROSS}<span></span></span>`;
+  $('#cmpRows').innerHTML = d.cmp.map(() => `<tr><td></td><td>${cell('', false)}</td><td class="us">${cell('', true)}</td></tr>`).join('');
+  [...$('#cmpRows').rows].forEach((tr, i) => { // text set via textContent: no HTML from data
+    tr.cells[0].textContent = d.cmp[i][0];
+    tr.cells[1].querySelector('span span').textContent = d.cmp[i][1];
+    tr.cells[2].querySelector('span span').textContent = d.cmp[i][2];
+  });
+  $('#faqList').replaceChildren(...d.faq.map(([q, a], i) => {
+    const det = document.createElement('details');
+    if (i === 0) det.open = true;
+    const s = document.createElement('summary');
+    s.append(document.createTextNode(q), document.createElement('i'));
+    const p = document.createElement('p');
+    p.className = 'a'; p.textContent = a;
+    det.append(s, p);
+    return det;
+  }));
+}
+
+$('#lang').onclick = () => { lang = lang === 'es' ? 'en' : 'es'; store('fk-lang', lang); render(); };
+$('#theme').onclick = () => {
+  const dark = document.documentElement.dataset.theme
+    ? document.documentElement.dataset.theme === 'dark'
+    : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  store('fk-theme', document.documentElement.dataset.theme);
+};
+
+document.querySelectorAll('.store').forEach((a) => { a.href = SITE.STORE_URL; });
+$('#buyMonthly').href = SITE.CHECKOUT_MONTHLY;
+$('#buyLifetime').href = SITE.CHECKOUT_LIFETIME;
+if (SITE.SUPPORT_EMAIL) $('#support').href = 'mailto:' + SITE.SUPPORT_EMAIL; else $('#support').remove();
+
+// Scroll: progress bar + nav border
+const onScroll = () => {
+  const h = document.documentElement.scrollHeight - innerHeight;
+  $('#progress').style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
+  $('#nav').classList.toggle('scrolled', scrollY > 8);
+};
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+// Reveal on scroll; prices count up the first time the tickets appear
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(el) {
+  const target = parseFloat(el.dataset.price), dec = (el.dataset.price.split('.')[1] || '').length, t0 = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / 1000);
+    el.textContent = '$' + (target * (1 - (1 - p) ** 3)).toFixed(dec);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in');
+  if (!reduce) e.target.querySelectorAll('[data-price]').forEach(countUp);
+  io.unobserve(e.target);
+}), { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+render();
+</script>
+</body>
+</html>
