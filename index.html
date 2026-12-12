@@ -6,7 +6,7 @@
 <title>FillKit – Fill any form in one click</title>
 <meta name="description" content="FillKit saves any web form once and fills it in one click. 100% private, no account, no click limits. Free, or Pro monthly or one-time.">
 <meta property="og:title" content="FillKit – Fill any form in one click">
-<meta property="og:description" content="Private form autofill for Microsoft Edge. No account, no click limits.">
+<meta property="og:description" content="Private form autofill for Chrome and Edge. No account, no click limits.">
 <meta property="og:image" content="icon.png">
 <link rel="icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -547,7 +547,10 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); }
 <script>
 // ---- Fill these in (see SETUP.md) ----
 const SITE = {
-  STORE_URL: 'https://microsoftedge.microsoft.com/addons/detail/jbhalgemaaognkkghflmikfflcpdiknh',
+  // Edge users get the Edge store; Chrome, Brave, Opera and the rest get the Chrome Web Store
+  STORE_URL: /Edg\//.test(navigator.userAgent)
+    ? 'https://microsoftedge.microsoft.com/addons/detail/jbhalgemaaognkkghflmikfflcpdiknh'
+    : 'https://chromewebstore.google.com/detail/jdllbnciijkbphcbmibdpkfnblcajbbk',
   CHECKOUT_MONTHLY: 'https://buy.polar.sh/polar_cl_LOgzzJJxZyWSochqcf7Y9Kzg5gRQE94w7VjPS2PKRYW',
   CHECKOUT_LIFETIME: 'https://buy.polar.sh/polar_cl_FdzA3hKffRyto4Nld9slu8Yax8TN1rBWyAK8C4drqHI',
   SUPPORT_EMAIL: 'fillkit.soporte@hotmail.com',
@@ -556,8 +559,8 @@ const SITE = {
 const T = {
   en: {
     nav_how: 'How it works', nav_features: 'Features', nav_pricing: 'Pricing', nav_faq: 'FAQ',
-    cta_add: 'Add to Edge, free', cta_pricing: 'See pricing',
-    badge_new: 'New', badge_text: 'Private form autofill for Microsoft Edge',
+    cta_add: 'Add to browser, free', cta_pricing: 'See pricing',
+    badge_new: 'New', badge_text: 'Private form autofill for Chrome and Edge',
     h1_a: 'Type it once.', h1_b: 'Fill it forever.',
     hero_sub: 'FillKit remembers any web form and fills it again in one click. Your data never leaves your browser, and there are no click limits, ever.',
     trust_1: '100% private, no account', trust_2: 'No click limits', trust_3: '14 languages',
@@ -588,7 +591,7 @@ const T = {
     faq_title: 'Questions, answered',
     faq: [
       ['Is my data safe?', 'Yes. Everything you save stays in your browser\'s local storage. FillKit has no servers that receive your forms. It never saves passwords, hidden fields or payment card numbers.'],
-      ['Which browsers are supported?', 'Microsoft Edge today. Chrome and Brave are coming soon, since they use the same engine.'],
+      ['Which browsers are supported?', 'Chrome, Microsoft Edge, Brave, Opera and other Chromium browsers.'],
       ['Does it work on every website?', 'It works on regular forms and modern sites built with React, Vue or Angular, including web components and embedded frames. Rich-text editors and browser pages like settings are left alone on purpose.'],
       ['How do I activate Pro?', 'After buying, your license key arrives by email. Open FillKit\'s settings, paste the key and press Activate. That\'s it.'],
       ['Can I cancel the monthly plan?', 'Yes, anytime, from the customer portal link in your receipt email. FillKit returns to the free plan and keeps your saved forms.'],
@@ -599,8 +602,8 @@ const T = {
   },
   es: {
     nav_how: 'Cómo funciona', nav_features: 'Funciones', nav_pricing: 'Precios', nav_faq: 'Preguntas',
-    cta_add: 'Agregar a Edge, gratis', cta_pricing: 'Ver precios',
-    badge_new: 'Nuevo', badge_text: 'Autocompletar privado para Microsoft Edge',
+    cta_add: 'Agregar al navegador, gratis', cta_pricing: 'Ver precios',
+    badge_new: 'Nuevo', badge_text: 'Autocompletar privado para Chrome y Edge',
     h1_a: 'Escribilo una vez.', h1_b: 'Completalo siempre.',
     hero_sub: 'FillKit recuerda cualquier formulario web y lo vuelve a completar con un clic. Tus datos nunca salen de tu navegador y no hay límite de clics, nunca.',
     trust_1: '100% privado, sin cuenta', trust_2: 'Sin límite de clics', trust_3: '14 idiomas',
@@ -631,7 +634,7 @@ const T = {
     faq_title: 'Preguntas frecuentes',
     faq: [
       ['¿Mis datos están seguros?', 'Sí. Todo lo que guardás queda en el almacenamiento local de tu navegador. FillKit no tiene servidores que reciban tus formularios. Nunca guarda contraseñas, campos ocultos ni números de tarjeta.'],
-      ['¿En qué navegadores funciona?', 'Hoy en Microsoft Edge. Chrome y Brave llegan pronto, porque usan el mismo motor.'],
+      ['¿En qué navegadores funciona?', 'Chrome, Microsoft Edge, Brave, Opera y otros navegadores basados en Chromium.'],
       ['¿Funciona en todos los sitios?', 'Funciona en formularios comunes y en sitios modernos hechos con React, Vue o Angular, incluidos componentes web y marcos embebidos. Los editores de texto enriquecido y las páginas del navegador se dejan de lado a propósito.'],
       ['¿Cómo activo Pro?', 'Después de comprar te llega la clave por email. Abrí los ajustes de FillKit, pegá la clave y tocá Activar. Listo.'],
       ['¿Puedo cancelar el plan mensual?', 'Sí, cuando quieras, desde el link del portal de cliente que está en el email de tu compra. FillKit vuelve al plan gratis y conserva tus formularios.'],
