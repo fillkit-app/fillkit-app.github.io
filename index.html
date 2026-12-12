@@ -104,10 +104,11 @@ kbd { font: 600 13px/1 var(--body); display: inline-grid; place-items: center; m
   mask-image: radial-gradient(60% 60% at 50% 30%, #000, transparent);
 }
 .hero .wrap { display: grid; grid-template-columns: 1fr 1.08fr; gap: 56px; align-items: center; }
+.hero .wrap > * { min-width: 0; } /* long words and the demo must not widen the column on phones */
 .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 99px; border: 1px solid var(--line);
   background: color-mix(in srgb, var(--card) 70%, transparent); font-size: 13.5px; font-weight: 550; color: var(--muted); }
 .badge b { background: var(--hl); color: #1A1A1A; padding: 2px 8px; border-radius: 99px; font-size: 12px; }
-.hero h1 { font-size: clamp(44px, 6.4vw, 78px); font-weight: 800; margin: 20px 0 0; }
+.hero h1 { font-size: clamp(34px, 6.4vw, 78px); font-weight: 800; margin: 20px 0 0; }
 .hero h1 .line { display: block; }
 .mark { position: relative; white-space: nowrap; }
 .mark::after { /* highlighter stroke drawn under the word */
@@ -315,6 +316,20 @@ footer { border-top: 1px solid var(--line); padding: 34px 0 50px; color: var(--m
 footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
 footer nav { display: flex; gap: 22px; margin-left: auto; }
 footer a { text-decoration: none; } footer a:hover { color: var(--text); }
+
+
+/* more apps */
+.apps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.app { display: flex; gap: 20px; align-items: flex-start; padding: 28px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); text-decoration: none;
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s, border-color .2s; }
+a.app:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--ink) 40%, var(--line)); }
+.app img { width: 64px; height: 64px; border-radius: 16px; flex: none; }
+.app h3 { font-size: 24px; font-weight: 750; }
+.app p { color: var(--muted); margin: 6px 0 12px; font-size: 15.5px; }
+.app .go { font-weight: 650; color: var(--ink); }
+.app.soon { border-style: dashed; background: transparent; }
+.app.soon .dot { width: 64px; height: 64px; border-radius: 16px; flex: none; display: grid; place-items: center; font-size: 28px; background: var(--bg-2); }
+@media (max-width: 960px) { .apps { grid-template-columns: 1fr; } }
 
 /* ---------- responsive ---------- */
 @media (max-width: 960px) {
@@ -524,6 +539,17 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); }
     </div>
   </section>
 
+  <!-- MORE APPS -->
+  <section id="apps">
+    <div class="wrap">
+      <div class="sec-h center reveal"><h2 data-t="apps_title"></h2><p data-t="apps_sub"></p></div>
+      <div class="apps">
+        <a class="app reveal" href="keeptabs.html"><img src="keeptabs.png" alt="" width="64" height="64"><div><h3>KeepTabs</h3><p data-t="app_kt_d"></p><span class="go" data-t="app_go"></span></div></a>
+        <div class="app soon reveal d1"><span class="dot" aria-hidden="true">✦</span><div><h3 data-t="app_soon_t"></h3><p data-t="app_soon_d"></p></div></div>
+      </div>
+    </div>
+  </section>
+
   <div class="wrap">
     <div class="final reveal">
       <h2 data-t="final_title"></h2>
@@ -538,6 +564,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); }
     <a class="logo" href="#top"><img src="icon.png" alt="" width="26" height="26">FillKit</a>
     <span>© 2026 FillKit</span>
     <nav>
+      <a href="keeptabs.html">KeepTabs</a>
       <a href="privacy.html" data-t="f_privacy"></a>
       <a id="support" href="#" data-t="f_support"></a>
     </nav>
@@ -558,6 +585,10 @@ const SITE = {
 
 const T = {
   en: {
+    apps_title: 'More apps from us', apps_sub: 'Small tools that respect your privacy. Same promise: no account, your data stays with you.',
+    app_kt_d: 'Save all your tabs in one click and never lose them. Version history, crash recovery, OneTab import.',
+    app_fk_d: 'Save any web form once and fill it in one click. No click limits, 100% private.',
+    app_go: 'See it →', app_soon_t: 'More on the way', app_soon_d: 'New extensions and projects are coming.',
     nav_how: 'How it works', nav_features: 'Features', nav_pricing: 'Pricing', nav_faq: 'FAQ',
     cta_add: 'Add to browser, free', cta_pricing: 'See pricing',
     badge_new: 'New', badge_text: 'Private form autofill for Chrome and Edge',
@@ -601,6 +632,10 @@ const T = {
     f_privacy: 'Privacy policy', f_support: 'Support',
   },
   es: {
+    apps_title: 'Más apps nuestras', apps_sub: 'Herramientas chicas que respetan tu privacidad. La misma promesa: sin cuenta y tus datos quedan con vos.',
+    app_kt_d: 'Guardá todas tus pestañas con un clic y no las pierdas nunca. Historial de versiones, recuperación e import de OneTab.',
+    app_fk_d: 'Guardá cualquier formulario una vez y completalo con un clic. Sin límite de clics, 100% privado.',
+    app_go: 'Ver más →', app_soon_t: 'Vienen más', app_soon_d: 'Estamos preparando nuevas extensiones y proyectos.',
     nav_how: 'Cómo funciona', nav_features: 'Funciones', nav_pricing: 'Precios', nav_faq: 'Preguntas',
     cta_add: 'Agregar al navegador, gratis', cta_pricing: 'Ver precios',
     badge_new: 'Nuevo', badge_text: 'Autocompletar privado para Chrome y Edge',
