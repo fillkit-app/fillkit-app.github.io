@@ -359,7 +359,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); }
 
 
 /* more apps */
-.apps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
 .app { display: flex; gap: 20px; align-items: flex-start; padding: 28px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); text-decoration: none;
   transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s, border-color .2s; }
 a.app:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--ink) 40%, var(--line)); }
@@ -509,12 +509,12 @@ a.app:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-col
           <p data-t="f2_d"></p>
         </article>
         <article class="tile t-modern reveal">
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg></div>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg></div>
           <h3 data-t="f3_t"></h3><p data-t="f3_d"></p>
           <div class="chips"><span>v15</span><span>v14</span><span>v13</span><span>…</span><span>v1</span></div>
         </article>
         <article class="tile t-auto reveal d1">
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/></svg></div>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></div>
           <h3 data-t="f4_t"></h3><p data-t="f4_d"></p>
           <span class="switch-demo"></span>
         </article>
@@ -582,6 +582,7 @@ a.app:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-col
       <div class="sec-h center reveal"><h2 data-t="apps_title"></h2><p data-t="apps_sub"></p></div>
       <div class="apps">
         <a class="app reveal" href="./"><img src="icon.png" alt="" width="64" height="64"><div><h3>FillKit</h3><p data-t="app_fk_d"></p><span class="go" data-t="app_go"></span></div></a>
+        <a class="app reveal" href="hidekit.html"><img src="hidekit.png" alt="" width="64" height="64"><div><h3>HideKit</h3><p data-t="app_hk_d"></p><span class="go" data-t="app_go"></span></div></a>
         <div class="app soon reveal d1"><span class="dot" aria-hidden="true">✦</span><div><h3 data-t="app_soon_t"></h3><p data-t="app_soon_d"></p></div></div>
       </div>
     </div>
@@ -621,6 +622,7 @@ const SITE = {
 
 const T = {
   en: {
+    app_hk_d: 'Hide emails, phone numbers, cards and bank data in one click before you share your screen.',
     apps_title: 'More apps from us', apps_sub: 'Small tools that respect your privacy. Same promise: no account, your data stays with you.',
     app_kt_d: 'Save all your tabs in one click and never lose them. Version history, crash recovery, OneTab import.',
     app_fk_d: 'Save any web form once and fill it in one click. No click limits, 100% private.',
@@ -667,6 +669,7 @@ const T = {
     f_privacy: 'Privacy policy', f_support: 'Support', f_other: 'FillKit',
   },
   es: {
+    app_hk_d: 'Ocultá emails, teléfonos, tarjetas y datos bancarios con un clic antes de compartir pantalla.',
     apps_title: 'Más apps nuestras', apps_sub: 'Herramientas chicas que respetan tu privacidad. La misma promesa: sin cuenta y tus datos quedan con vos.',
     app_kt_d: 'Guardá todas tus pestañas con un clic y no las pierdas nunca. Historial de versiones, recuperación e import de OneTab.',
     app_fk_d: 'Guardá cualquier formulario una vez y completalo con un clic. Sin límite de clics, 100% privado.',
