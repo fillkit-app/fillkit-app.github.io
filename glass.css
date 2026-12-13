@@ -1,0 +1,96 @@
+/* Liquid glass layer for the three product pages. Each page sets --g1/--g2/--g3 (its logo gradient) inline. */
+:root { --glass: rgba(255, 255, 255, .62); --glass-strong: rgba(255, 255, 255, .8); --glass-line: rgba(255, 255, 255, .78);
+  --hi: inset 0 1px .5px rgba(255, 255, 255, .95), inset 0 -1px 1px color-mix(in srgb, var(--g2) 16%, transparent);
+  --gshadow: 0 1px 1px rgba(15, 23, 42, .04), 0 24px 50px -28px color-mix(in srgb, var(--g3) 55%, transparent);
+  --grad: linear-gradient(135deg, var(--g1), var(--g2) 55%, var(--g3)); --ease: cubic-bezier(.22, 1, .36, 1);
+  --waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 500' preserveAspectRatio='none'%3E%3Cpath d='M0 330 C 260 250 420 420 1000 120 L1000 0 L0 0Z' fill='rgba(255,255,255,0.09)'/%3E%3Cpath d='M0 500 L0 430 C 300 360 560 520 1000 300 L1000 500Z' fill='rgba(0,0,0,0.16)'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --glass: rgba(24, 26, 46, .56); --glass-strong: rgba(30, 32, 56, .78); --glass-line: rgba(255, 255, 255, .12);
+  --hi: inset 0 1px .5px rgba(255, 255, 255, .16), inset 0 -1px 1px rgba(0, 0, 0, .3); --gshadow: 0 24px 50px -28px rgba(0, 0, 0, .9); } }
+:root[data-theme="dark"] { --glass: rgba(24, 26, 46, .56); --glass-strong: rgba(30, 32, 56, .78); --glass-line: rgba(255, 255, 255, .12);
+  --hi: inset 0 1px .5px rgba(255, 255, 255, .16), inset 0 -1px 1px rgba(0, 0, 0, .3); --gshadow: 0 24px 50px -28px rgba(0, 0, 0, .9); }
+
+/* the page sits on soft coloured light, like the logos */
+body { background: radial-gradient(55% 40% at 0% 0%, color-mix(in srgb, var(--g1) 14%, transparent), transparent 70%),
+  radial-gradient(50% 40% at 100% 30%, color-mix(in srgb, var(--g3) 12%, transparent), transparent 70%),
+  radial-gradient(60% 40% at 30% 100%, color-mix(in srgb, var(--g2) 10%, transparent), transparent 70%), var(--bg) !important; }
+.hero::before { background: radial-gradient(40% 50% at 78% 30%, color-mix(in srgb, var(--g3) 32%, transparent), transparent 70%),
+  radial-gradient(35% 45% at 20% 20%, color-mix(in srgb, var(--g1) 26%, transparent), transparent 70%),
+  radial-gradient(30% 35% at 55% 75%, color-mix(in srgb, var(--g2) 18%, transparent), transparent 70%) !important; }
+
+/* glass surfaces */
+.nav { background: color-mix(in srgb, var(--bg) 55%, transparent) !important; -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); }
+.badge, .floaty, .step, .tile:not(.t-priv), .cmp, .ticket, .faq details, .app, .icon-btn, .btn:not(.primary):not(.gold) {
+  background: var(--glass) !important; border-color: var(--glass-line) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7); box-shadow: var(--hi), var(--gshadow); }
+.ticket.life { background: linear-gradient(var(--glass-strong), var(--glass-strong)) padding-box, conic-gradient(from var(--a), #FFD84D, #FF9F1C 25%, #FFF0B3 50%, #FFB938 75%, #FFD84D) border-box !important; }
+.browser { box-shadow: var(--hi), 0 40px 80px -40px color-mix(in srgb, var(--g3) 60%, transparent), var(--gshadow) !important; border-color: var(--glass-line) !important; }
+.step .n { background: var(--grad) !important; color: #fff !important; box-shadow: inset 0 1px .5px rgba(255, 255, 255, .6), 0 0 0 6px var(--bg) !important; }
+.tile .ico { background: color-mix(in srgb, var(--g2) 13%, transparent) !important; color: var(--g2) !important; box-shadow: var(--hi); }
+
+/* the logo's gradient, waves and glint on the coloured blocks */
+.t-priv, .final { background: var(--waves) center / 100% 100% no-repeat, radial-gradient(60% 80% at 12% 0%, rgba(255, 255, 255, .26), transparent 70%), var(--grad) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 30px 60px -30px color-mix(in srgb, var(--g3) 70%, transparent); }
+
+/* buttons */
+.btn.primary { background: var(--grad) !important; box-shadow: inset 0 1px .5px rgba(255, 255, 255, .6), inset 0 -1px 1px rgba(0, 0, 0, .18), 0 12px 26px -12px color-mix(in srgb, var(--g2) 80%, transparent) !important; }
+.btn.primary:hover { filter: brightness(1.07) saturate(1.1); }
+.btn.gold { box-shadow: inset 0 1px .5px rgba(255, 255, 255, .8), 0 12px 26px -14px rgba(180, 120, 0, .6) !important; }
+.progress { background: var(--grad) !important; }
+.word, .cmp th.us { color: var(--g2) !important; }
+
+/* reveal like settling glass: blur to sharp, a touch larger to normal */
+.reveal { filter: blur(6px); transform: translateY(18px) scale(1.015) !important; transition: opacity .9s var(--ease), transform .9s var(--ease), filter .9s var(--ease) !important; }
+.reveal.in { filter: none; transform: none !important; }
+@media (prefers-reduced-motion: reduce) { .reveal { filter: none; transform: none !important; } }
+
+/* ---------- liquid interactions (with liquid.js) ---------- */
+@property --glint { syntax: '<number>'; inherits: false; initial-value: 0; }
+/* light that follows the pointer across the glass */
+.sheet, .panel, .form-row, .groups li, .g-body, .ticket, .form-card, .crash, .buy, .stats div, .badge, .floaty, .step, .tile:not(.t-priv), .cmp, .faq details, .app, .icon-btn, .btn:not(.primary):not(.gold), .cat {
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, -40%), rgba(255, 255, 255, calc(var(--glint) * .55)), transparent 70%), var(--glass) !important;
+  transition: --glint .4s var(--ease), transform .5s var(--ease), box-shadow .4s var(--ease) !important;
+}
+.btn.primary {
+  background: radial-gradient(140px circle at var(--mx, 50%) var(--my, -40%), rgba(255, 255, 255, calc(var(--glint) * .45)), transparent 70%), var(--grad) !important;
+  transition: --glint .3s var(--ease), transform .45s cubic-bezier(.34, 1.56, .64, 1), filter .2s, box-shadow .3s !important;
+}
+:is(.sheet, .panel, .form-row, .groups li, .g-body, .ticket, .form-card, .buy, .stats div, .badge, .floaty, .step, .tile, .cmp, .faq details, .app, .icon-btn, .btn, .cat):hover { --glint: 1; }
+
+/* buttons: lift on hover, squish on press, spring back */
+.btn, .icon-btn, .seg button, .chip { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s, filter .2s !important; }
+.btn:hover, .icon-btn:hover { transform: translateY(-2px) scale(1.015); }
+.btn:active, .icon-btn:active, .seg button:active, .chip:active { transform: scale(.94); transition-duration: .12s !important; }
+
+/* cards tilt toward the pointer like a pane of glass */
+:is(.tile, .ticket, .app, .step, .buy):hover { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px) !important; }
+
+/* switches: the knob stretches like a drop when pressed */
+.switch .track::after, .switch .knob { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), scale .25s var(--ease) !important; }
+.switch:active .track::after, .switch:active .knob { scale: 1.28 .92; }
+
+/* click ripple: a glass drop spreading from the pointer */
+.lq-ripple { position: absolute; border-radius: 50%; pointer-events: none; z-index: 1; transform: scale(0);
+  background: radial-gradient(circle, rgba(255, 255, 255, .6), rgba(255, 255, 255, .18) 42%, transparent 66%);
+  animation: lq-rip .7s cubic-bezier(.22, 1, .36, 1) forwards; }
+@keyframes lq-rip { 60% { opacity: 1; } to { transform: scale(1); opacity: 0; } }
+
+/* little things: keys press, chips shimmer, links glow */
+kbd { transition: transform .2s, box-shadow .2s; }
+kbd:hover { transform: translateY(-1px); box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--g2) 60%, transparent); }
+.link, a.link { transition: color .2s, text-shadow .3s; }
+.link:hover { text-shadow: 0 0 12px color-mix(in srgb, var(--g2) 45%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover, .icon-btn:hover, :is(.tile, .ticket, .app, .step, .buy):hover { transform: none !important; }
+  .lq-ripple { display: none; }
+}
+
+/* demo popups inside the hero mockups follow the logo too */
+.pop-h { background: var(--waves) center / 100% 100% no-repeat, var(--grad) !important; }
+.pop-btn { background: var(--grad) !important; box-shadow: inset 0 1px .5px rgba(255, 255, 255, .6); }
+/* lifetime ticket keeps its animated gold edge, with the glass glint inside */
+.ticket.life {
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, -40%), rgba(255, 255, 255, calc(var(--glint) * .55)), transparent 70%) padding-box,
+    linear-gradient(var(--glass-strong), var(--glass-strong)) padding-box,
+    conic-gradient(from var(--a), #FFD84D, #FF9F1C 25%, #FFF0B3 50%, #FFB938 75%, #FFD84D) border-box !important;
+}
