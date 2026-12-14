@@ -108,7 +108,7 @@ kbd { font: 600 13px/1 var(--body); display: inline-grid; place-items: center; m
 .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 99px; border: 1px solid var(--line);
   background: color-mix(in srgb, var(--card) 70%, transparent); font-size: 13.5px; font-weight: 550; color: var(--muted); }
 .badge b { background: var(--hl); color: #1A1A1A; padding: 2px 8px; border-radius: 99px; font-size: 12px; }
-.hero h1 { font-size: clamp(34px, 6.4vw, 78px); font-weight: 800; margin: 20px 0 0; }
+.hero h1 { font-size: clamp(34px, 4.4vw, 56px); /* the text column tops out at ~530px */ font-weight: 800; margin: 20px 0 0; }
 .hero h1 .line { display: block; }
 .mark { position: relative; white-space: nowrap; }
 .mark::after { /* highlighter stroke drawn under the word */
@@ -270,7 +270,7 @@ section { padding: 96px 0; }
 .keys { display: flex; align-items: center; justify-content: center; gap: 10px; font: 600 22px var(--body); color: var(--muted); }
 .keys kbd { min-width: 74px; height: 64px; font-size: 20px; border-radius: 14px; border-bottom-width: 5px; animation: key 3.2s infinite; }
 .keys kbd:nth-of-type(2) { animation-delay: .12s; } .keys kbd:nth-of-type(3) { animation-delay: .24s; }
-@keyframes key { 0%, 60%, 100% { transform: none; border-bottom-width: 5px; } 66%, 74% { transform: translateY(3px); border-bottom-width: 2px; background: var(--hl-soft); } }
+@keyframes key { 0%, 60%, 100% { transform: none; } 66%, 74% { transform: translateY(3px) scaleY(.94); background: var(--hl-soft); } } /* transform only: no layout per frame */
 .mini-bar { height: 10px; border-radius: 99px; background: var(--bg-2); overflow: hidden; margin-top: 18px; }
 .mini-bar i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ok), #7BF1A8); transform-origin: left; animation: load 3.5s ease-in-out infinite; }
 @keyframes load { 0% { transform: scaleX(0); } 60%, 100% { transform: scaleX(1); } }
@@ -400,7 +400,9 @@ a.app:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-col
 }
 </style>
 <link rel="stylesheet" href="glass.css">
-<style>:root { --g1: #4F46E5; --g2: #7C3AED; --g3: #C026D3; }</style>
+<style>:root { --g1: #4F46E5; --g2: #7C3AED; --g3: #C026D3; }.app h3 .dev { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; vertical-align: 2px; color: #7C3AED; background: color-mix(in srgb, #7C3AED 14%, transparent); }
+</style>
+<style>a.btn:not([href]) { opacity: .55; cursor: default; pointer-events: none; }</style>
 </head>
 <body>
 <div class="progress" id="progress"></div>
@@ -615,8 +617,8 @@ const T = {
     app_kt_d: 'Save all your tabs in one click and never lose them. Version history, crash recovery, OneTab import.',
     app_fk_d: 'Save any web form once and fill it in one click. No click limits, 100% private.', app_go: 'See it →',
     nav_how: 'How it works', nav_features: 'Features', nav_pricing: 'Pricing', nav_faq: 'FAQ',
-    cta_add: 'Add to browser, free', cta_pricing: 'See pricing',
-    badge_new: 'New', badge_text: 'Privacy for screen sharing · Chrome and Edge',
+    cta_add: 'Coming soon', cta_pricing: 'See pricing',
+    badge_new: 'In development', badge_text: 'Coming soon to Chrome and Edge',
     h1_a: 'Share your screen.', h1_b: 'Not your data.',
     hero_sub: 'One click before you share on Zoom, Meet or Teams: emails, phone numbers, cards and bank details on every web page disappear under liquid glass. Nothing flashes, nothing breaks.',
     trust_1: '100% private, no account', trust_2: 'Never flashes your data', trust_3: '14 languages',
@@ -640,7 +642,7 @@ const T = {
     plan_free: 'Free', free_forever: 'free forever', plan_life: 'Pro, lifetime', pay_once: 'once, yours forever', stamp: 'PAY ONCE',
     pf_1: 'Emails, phone numbers and cards', pf_2: 'Password fields, always', pf_3: 'Cover any part by hand', pf_4: 'Turns on when you share',
     pp_1: 'Bank accounts, CBU/CUIT, IBAN, amounts, API keys, IPs', pp_2: 'Your own words: clients, companies', pp_3: 'Frame any area · covers remembered per site', pl_3: 'Auto-on sites and all future updates', pl_4: 'No subscription',
-    btn_free: 'Install free', btn_life: 'Buy once',
+    btn_free: 'Coming soon', btn_life: 'Coming soon',
     price_note: 'Prices in US dollars. Secure checkout by Polar, which handles taxes for your country. Your license key arrives by email instantly.',
     faq_title: 'Questions, answered',
     faq: [
@@ -659,8 +661,8 @@ const T = {
     app_kt_d: 'Guardá todas tus pestañas con un clic y no las pierdas nunca. Historial de versiones, recuperación e import de OneTab.',
     app_fk_d: 'Guardá cualquier formulario una vez y completalo con un clic. Sin límite de clics, 100% privado.', app_go: 'Ver más →',
     nav_how: 'Cómo funciona', nav_features: 'Funciones', nav_pricing: 'Precios', nav_faq: 'Preguntas',
-    cta_add: 'Agregar al navegador, gratis', cta_pricing: 'Ver precios',
-    badge_new: 'Nuevo', badge_text: 'Privacidad al compartir pantalla · Chrome y Edge',
+    cta_add: 'Muy pronto', cta_pricing: 'Ver precios',
+    badge_new: 'En desarrollo', badge_text: 'Muy pronto en Chrome y Edge',
     h1_a: 'Compartí tu pantalla.', h1_b: 'No tus datos.',
     hero_sub: 'Un clic antes de compartir en Zoom, Meet o Teams: emails, teléfonos, tarjetas y datos bancarios de cualquier página desaparecen bajo vidrio líquido. Sin destellos, sin romper nada.',
     trust_1: '100% privado, sin cuenta', trust_2: 'Nunca deja ver un dato', trust_3: '14 idiomas',
@@ -684,7 +686,7 @@ const T = {
     plan_free: 'Gratis', free_forever: 'gratis para siempre', plan_life: 'Pro, de por vida', pay_once: 'una vez, es tuyo para siempre', stamp: 'PAGO ÚNICO',
     pf_1: 'Emails, teléfonos y tarjetas', pf_2: 'Contraseñas, siempre', pf_3: 'Tapar cualquier parte a mano', pf_4: 'Se activa al compartir',
     pp_1: 'Cuentas bancarias, CBU/CUIT, IBAN, montos, claves de API, IPs', pp_2: 'Tus propias palabras: clientes, empresas', pp_3: 'Encuadrar zonas · tapados recordados por sitio', pl_3: 'Sitios automáticos y todas las actualizaciones', pl_4: 'Sin suscripción',
-    btn_free: 'Instalar gratis', btn_life: 'Comprar una vez',
+    btn_free: 'Muy pronto', btn_life: 'Muy pronto',
     price_note: 'Precios en dólares. Pago seguro con Polar, que se encarga de los impuestos de tu país. La clave de licencia te llega por email al instante.',
     faq_title: 'Preguntas frecuentes',
     faq: [
@@ -743,7 +745,7 @@ $('#theme').onclick = () => {
 };
 
 document.querySelectorAll('.store').forEach((a) => { if (SITE.STORE_URL) a.href = SITE.STORE_URL; else a.removeAttribute('href'); });
-$('#buyLifetime').href = SITE.CHECKOUT_LIFETIME;
+$('#buyLifetime').removeAttribute('href'); // in development: nothing to buy yet
 if (SITE.SUPPORT_EMAIL) $('#support').href = 'mailto:' + SITE.SUPPORT_EMAIL; else $('#support').remove();
 
 // Scroll: progress bar + nav border

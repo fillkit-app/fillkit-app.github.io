@@ -108,7 +108,7 @@ kbd { font: 600 13px/1 var(--body); display: inline-grid; place-items: center; m
 .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 99px; border: 1px solid var(--line);
   background: color-mix(in srgb, var(--card) 70%, transparent); font-size: 13.5px; font-weight: 550; color: var(--muted); }
 .badge b { background: var(--hl); color: #1A1A1A; padding: 2px 8px; border-radius: 99px; font-size: 12px; }
-.hero h1 { font-size: clamp(34px, 6.4vw, 78px); font-weight: 800; margin: 20px 0 0; }
+.hero h1 { font-size: clamp(34px, 4.4vw, 56px); /* the text column tops out at ~530px */ font-weight: 800; margin: 20px 0 0; }
 .hero h1 .line { display: block; }
 .mark { position: relative; white-space: nowrap; }
 .mark::after { /* highlighter stroke drawn under the word */
@@ -235,7 +235,7 @@ section { padding: 96px 0; }
 .keys { display: flex; align-items: center; justify-content: center; gap: 10px; font: 600 22px var(--body); color: var(--muted); }
 .keys kbd { min-width: 74px; height: 64px; font-size: 20px; border-radius: 14px; border-bottom-width: 5px; animation: key 3.2s infinite; }
 .keys kbd:nth-of-type(2) { animation-delay: .12s; } .keys kbd:nth-of-type(3) { animation-delay: .24s; }
-@keyframes key { 0%, 60%, 100% { transform: none; border-bottom-width: 5px; } 66%, 74% { transform: translateY(3px); border-bottom-width: 2px; background: var(--hl-soft); } }
+@keyframes key { 0%, 60%, 100% { transform: none; } 66%, 74% { transform: translateY(3px) scaleY(.94); background: var(--hl-soft); } } /* transform only: no layout per frame */
 .mini-bar { height: 10px; border-radius: 99px; background: var(--bg-2); overflow: hidden; margin-top: 18px; }
 .mini-bar i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ok), #7BF1A8); transform-origin: left; animation: load 3.5s ease-in-out infinite; }
 @keyframes load { 0% { transform: scaleX(0); } 60%, 100% { transform: scaleX(1); } }
@@ -365,7 +365,8 @@ a.app:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-col
 }
 </style>
 <link rel="stylesheet" href="glass.css">
-<style>:root { --g1: #2563EB; --g2: #4F46E5; --g3: #8B2FE0; }</style>
+<style>:root { --g1: #2563EB; --g2: #4F46E5; --g3: #8B2FE0; }.app h3 .dev { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; vertical-align: 2px; color: #7C3AED; background: color-mix(in srgb, #7C3AED 14%, transparent); }
+</style>
 </head>
 <body>
 <div class="progress" id="progress"></div>
@@ -547,7 +548,7 @@ a.app:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-col
       <div class="sec-h center reveal"><h2 data-t="apps_title"></h2><p data-t="apps_sub"></p></div>
       <div class="apps">
         <a class="app reveal" href="keeptabs.html"><img src="keeptabs.png" alt="" width="64" height="64"><div><h3>KeepTabs</h3><p data-t="app_kt_d"></p><span class="go" data-t="app_go"></span></div></a>
-        <a class="app reveal" href="hidekit.html"><img src="hidekit.png" alt="" width="64" height="64"><div><h3>HideKit</h3><p data-t="app_hk_d"></p><span class="go" data-t="app_go"></span></div></a>
+        <a class="app reveal" href="hidekit.html"><img src="hidekit.png" alt="" width="64" height="64"><div><h3>HideKit <small class="dev" data-t="hk_dev"></small></h3><p data-t="app_hk_d"></p><span class="go" data-t="app_go"></span></div></a>
         <div class="app soon reveal d1"><span class="dot" aria-hidden="true">✦</span><div><h3 data-t="app_soon_t"></h3><p data-t="app_soon_d"></p></div></div>
       </div>
     </div>
@@ -588,6 +589,7 @@ const SITE = {
 
 const T = {
   en: {
+    hk_dev: 'In development',
     app_hk_d: 'Hide emails, phone numbers, cards and bank data in one click before you share your screen.',
     apps_title: 'More apps from us', apps_sub: 'Small tools that respect your privacy. Same promise: no account, your data stays with you.',
     app_kt_d: 'Save all your tabs in one click and never lose them. Version history, crash recovery, OneTab import.',
@@ -636,6 +638,7 @@ const T = {
     f_privacy: 'Privacy policy', f_support: 'Support',
   },
   es: {
+    hk_dev: 'En desarrollo',
     app_hk_d: 'Ocultá emails, teléfonos, tarjetas y datos bancarios con un clic antes de compartir pantalla.',
     apps_title: 'Más apps nuestras', apps_sub: 'Herramientas chicas que respetan tu privacidad. La misma promesa: sin cuenta y tus datos quedan con vos.',
     app_kt_d: 'Guardá todas tus pestañas con un clic y no las pierdas nunca. Historial de versiones, recuperación e import de OneTab.',
