@@ -514,18 +514,18 @@ a.app:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-col
       <div class="tickets">
         <article class="ticket reveal">
           <header><h3 data-t="plan_free"></h3><p class="price"><b>$0</b><span data-t="free_forever"></span></p></header>
-          <ul><li data-t="pf_1"></li><li data-t="pf_2"></li><li data-t="pf_3"></li><li data-t="pf_4"></li></ul>
+          <ul><li data-t="pf_1"></li><li data-t="pf_2"></li><li data-t="pf_3"></li><li data-t="pf_4"></li><li data-t="pf_5"></li><li data-t="pf_6"></li></ul>
           <a class="btn store" href="#" data-t="btn_free"></a>
         </article>
         <article class="ticket month reveal d1">
           <header><h3 data-t="plan_month"></h3><p class="price"><b data-price="2.99">$2.99</b><span data-t="per_month"></span></p></header>
-          <ul><li data-t="pp_1"></li><li data-t="pp_2"></li><li data-t="pp_3"></li><li data-t="pp_4"></li></ul>
+          <ul><li data-t="pp_1"></li><li data-t="pp_2"></li><li data-t="pp_5"></li><li data-t="pp_6"></li><li data-t="pp_3"></li><li data-t="pp_4"></li></ul>
           <a class="btn primary" id="buyMonthly" href="#" target="_blank" rel="noopener" data-t="btn_month"></a>
         </article>
         <article class="ticket life reveal d2">
           <span class="stamp" data-t="stamp" aria-hidden="true"></span>
           <header><h3 data-t="plan_life"></h3><p class="price"><b data-price="19">$19</b><span data-t="pay_once"></span></p></header>
-          <ul><li data-t="pp_1"></li><li data-t="pp_2"></li><li data-t="pl_3"></li><li data-t="pl_4"></li></ul>
+          <ul><li data-t="pp_1"></li><li data-t="pp_2"></li><li data-t="pp_5"></li><li data-t="pp_6"></li><li data-t="pl_3"></li><li data-t="pl_4"></li></ul>
           <a class="btn gold" id="buyLifetime" href="#" target="_blank" rel="noopener" data-t="btn_life"></a>
         </article>
       </div>
@@ -618,8 +618,8 @@ const T = {
           ['Pay once option', 'Rarely', 'Yes, $19 forever'], ['Backup and restore', 'Sometimes', 'Yes, one click']],
     price_title: 'Simple, honest pricing', price_sub: 'Start free. Upgrade only if FillKit saves you time. Pay monthly, or once and keep it forever.',
     plan_free: 'Free', free_forever: 'free forever', plan_month: 'Monthly', per_month: 'per month', plan_life: 'Lifetime', pay_once: 'once, yours forever', stamp: 'PAY ONCE',
-    pf_1: '3 saved forms', pf_2: 'Unlimited fills', pf_3: 'Keyboard shortcut', pf_4: 'Backup and restore',
-    pp_1: 'Unlimited saved forms', pp_2: 'Fills by itself when the page opens', pp_3: 'Everything in Free', pp_4: 'Cancel anytime',
+    pf_1: '3 saved forms', pf_2: 'Unlimited fills', pf_3: 'Keyboard shortcut', pf_4: 'Backup and restore', pf_5: 'Auto-saved drafts', pf_6: 'Warning on insecure forms',
+    pp_1: 'Unlimited saved forms', pp_2: 'Fills by itself when the page opens', pp_5: 'Profiles: Personal, Work, Shipping', pp_6: 'Test data generator', pp_3: 'Everything in Free', pp_4: 'Cancel anytime',
     pl_3: 'All future updates', pl_4: 'No subscription',
     btn_free: 'Install free', btn_month: 'Start monthly', btn_life: 'Buy once',
     price_note: 'Prices in US dollars. Secure checkout by Polar, which handles taxes for your country. Your license key arrives by email instantly.',
@@ -666,8 +666,8 @@ const T = {
           ['Opción de pago único', 'Casi nunca', 'Sí, US$19 para siempre'], ['Copia de seguridad', 'A veces', 'Sí, con un clic']],
     price_title: 'Precios simples y honestos', price_sub: 'Empezá gratis. Pasá a Pro solo si FillKit te ahorra tiempo. Pagá por mes, o una vez y es tuyo para siempre.',
     plan_free: 'Gratis', free_forever: 'gratis para siempre', plan_month: 'Mensual', per_month: 'por mes', plan_life: 'De por vida', pay_once: 'una vez, es tuyo para siempre', stamp: 'PAGO ÚNICO',
-    pf_1: '3 formularios guardados', pf_2: 'Completados ilimitados', pf_3: 'Atajo de teclado', pf_4: 'Copia de seguridad',
-    pp_1: 'Formularios ilimitados', pp_2: 'Se completa solo al abrir la página', pp_3: 'Todo lo del plan Gratis', pp_4: 'Cancelás cuando quieras',
+    pf_1: '3 formularios guardados', pf_2: 'Completados ilimitados', pf_3: 'Atajo de teclado', pf_4: 'Copia de seguridad', pf_5: 'Borradores automáticos', pf_6: 'Aviso de formularios inseguros',
+    pp_1: 'Formularios ilimitados', pp_2: 'Se completa solo al abrir la página', pp_5: 'Perfiles: Personal, Trabajo, Envíos', pp_6: 'Generador de datos de prueba', pp_3: 'Todo lo del plan Gratis', pp_4: 'Cancelás cuando quieras',
     pl_3: 'Todas las actualizaciones futuras', pl_4: 'Sin suscripción',
     btn_free: 'Instalar gratis', btn_month: 'Empezar mensual', btn_life: 'Comprar una vez',
     price_note: 'Precios en dólares. Pago seguro con Polar, que se encarga de los impuestos de tu país. La clave de licencia te llega por email al instante.',
